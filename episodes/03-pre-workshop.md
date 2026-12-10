@@ -27,7 +27,7 @@ HPC systems are often highly customized installations.
 This can significantly influence the experience of the participants during a specific workshop.
 While the nature of Carpentry-style workshops naturally lends itself to weaving system-specific configuration details into the lesson,
 a significant divergence between what is experienced during the workshop and what can be read in the material as part of a post-workshop recap can significantly increase cognitive load and confusion for the learner.
-The lesson material of [Introduction to High-Performance Computing][hpc-intro] targets a general understanding of high-performance computing and helps learners form an initial mental model of what HPC is and how to interact with HPC systems.
+The lesson material of [Using High-Performance Computing Systems][hpc-intro] targets a general understanding of high-performance computing and helps learners form an initial mental model of what HPC is and how to interact with HPC systems.
 Nevertheless, HPC systems are often unique installations that differ in the details of their software and hardware configurations.
 These details may differ considerably from the cloud-based environment used as the reference system in this lesson.
 
@@ -35,7 +35,7 @@ These details may differ considerably from the cloud-based environment used as t
 
 ::: checklist
 - Choose HPC resources to use for the workshop
-- Choose *Introduction to HPC* material to use (based on resources)
+- Choose *Using High-Performance Computing Systems* material to use (based on resources)
 - Prepare material
 - Prepare workshop registration and landing page
 - Get familiar with common interaction pitfalls for learners
@@ -47,7 +47,7 @@ High-performance computing differs in some ways from the environment of well-kno
 Teaching the use of such large research equipment only works to a limited extent on constrained resources such as a learner's laptop.
 Therefore, using something that either simulates an HPC system or is "the real thing" makes sense when teaching how to use HPC systems.
 
-The standard material for [Introduction to High-Performance Computing][hpc-intro] is tailored to a cloud-based virtual HPC environment that learners can use to practice the skills they are learning during the lesson.
+The standard material for [Using High-Performance Computing Systems][hpc-intro] is tailored to a cloud-based virtual HPC environment that learners can use to practice the skills they are learning during the lesson.
 This environment behaves very similarly to many other HPC systems the learners might encounter in the future.
 As such, using exactly this virtual environment requires no or only very limited adaptation of the lesson material when preparing a workshop.
 
@@ -58,7 +58,7 @@ However, until this is decided and set up, workshop organizers are fully respons
 
 Using existing HPC resources that may even be provided by the hosting institution of an HPC Carpentry workshop can reduce the administrative burden for workshop instructors, as the workshop will use existing, well-maintained resources of a production HPC center.
 However, the divergence in user experience between the cloud-based environment, which forms the basis of the lesson material, and what the learners experience during the lesson may increase their mental load.
-For this reason, the lesson material of [Introduction to High-Performance Computing][hpc-intro] provides mechanisms to easily adapt key information in the rendered material.
+For this reason, the lesson material of [Using High-Performance Computing Systems][hpc-intro] provides mechanisms to easily adapt key information in the rendered material.
 Furthermore, the hosting institution may actually want the workshop to not only teach participants about HPC in general, but also about the key aspects of the local HPC platform available to them in the future.
 
 ### Choosing the material for the workshop

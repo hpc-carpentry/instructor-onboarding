@@ -7,7 +7,7 @@ any links that you are not going to use.
 [r-markdown]: https://rmarkdown.rstudio.com/
 [rstudio]: https://www.rstudio.com/
 [carpentries-workbench]: https://carpentries.github.io/sandpaper-docs/
-[hpc-intro]: https://carpentries-incubator.github.io/hpc-intro/
+[hpc-intro]: https://hpc-carpentry.github.io/hpc-intro/
 [hpc-workflows]: https://carpentries-incubator.github.io/hpc-workflows/
 [magic-castle]: https://github.com/ComputeCanada/magic_castle
 [magic-castle-setup]: #
