@@ -1,93 +1,105 @@
 ---
 title: "Customize the lesson material"
-teaching: 10 # teaching time in minutes # FIXME
-exercises: 2 # exercise time in minutes # FIXME
+teaching: 15 # teaching time in minutes # FIXME
+exercises: 10 # exercise time in minutes # FIXME
 ---
 
 :::::::::::::::::::::::::::::::::::::: questions 
 
-- What is the purpose of customizing the material?
-- What are the different ways of customizing the material?
-- Which best practices apply to customizing the material?
+- Why might an instructor customize the lesson materials?
+- How can configuration variables and snippets be used to adapt a lesson?
+- What practices help keep customizations maintainable?
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
 ::::::::::::::::::::::::::::::::::::: objectives
 
-- Understand the purpose of customizing the material.
-- Use the customization method best suited to a specific purpose.
-- Apply best practices when customizing the material.
+- Explain when and why lesson customization is appropriate.
+- Distinguish between configuration variables and snippet-based customization.
+- Create a customization directory and configure it for lesson builds.
+- Customize lesson content using configuration variables and snippets.
+- Apply practices that minimize maintenance overhead and preserve the core curriculum.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
 
 ::::::::: caution
 
-The customization infrastructure is **not intended** for changing or adding **significant amounts of additional course content**.
-You should always consider whether the customizations you make **serve to reduce cognitive load during and after the workshop**.
+The customization framework is **not intended for introducing substantial changes or additions to the course content**.
+Before making a customization, consider whether it helps learners **understand the material and reduces unnecessary cognitive load during and after the workshop**.
 
 :::::::::::::::::
 
-## Creating a repository for the customizations
+## Understanding the customization framework
 
-The customization framework for the [Introduction to HPC][hpc-intro] lesson extends the standard [Carpentries Workbench][carpentries-workbench] infrastructure and works by using a **base template** and a **customization template**.
-These templates are directories containing configuration and content source files that will be used when rendering the lesson material.
+The [Using High-Performance Computing Systems][hpc-intro] lesson build on the standard [Carpentries Workbench][carpentries-workbench] infrastructure and provides a customization framework based on two components: a **base template** and a **customization template**.
+Each template is a directory containing configuration files and customized lesson content that are used by the build process when rendering the lesson material.
 
-Customization can be done in two different ways:
+The customization framework supports two approaches:
 
-1. By redefining a variable that is used in one or more places of the episode markdown, or
-2. By providing a snippet file with the same name as the one used in the episodes.
+1. **Configuration variables:** Override values used throughout the lesson episodes, such as hostnames, commands, arguments, and URLs.
+2. **Snippets:** Replace selected content blocks with R Markdown files containing material specific to your HPC environment.
 
-The **base template** defines all *variables* and *snippets* used in the episodes.
-The **customization template** can then selectively override any of those variables.
-The lesson material already provides a complete base template with `HPCC_MagicCastle_slurm`, so you only need to create a customization template for your local adaptations.
-Variables are often small strings of one or a few words, representing hostnames, commands, arguments, URLs, and similar items.
-Snippets are larger text files that are inserted as-is into the Markdown source during the rendering process.
+The **base template** provides the default configuration *variables* and *snippets* used throughout the lesson.
+The **customization template** can selectively override these defaults without requiring changes to the original files.
+The repository already includes `HPCC_MagicCastle_slurm` as its base template.
+You therefore only need to create a customization template for your local HPC environment.
 
+## Creating a customization directory
 
-## Generating a customization directory
+The customization templates are located in the `episodes/files/customization/` directory.
+This directory contains two examples:
 
-The customization files reside in the `episodes/files/customization` subfolder.
-There you can find two subdirectories:
-
-1. `HPCC_MagicCastle_slurm`, the **base template** from HPC Carpentry, and
+1. `HPCC_MagicCastle_slurm`: the HPC Carpentry **base template** and
 2. `Ghastly_Mistakes`, an **example customization template**.
 
-We recommend using `HPCC_MagicCastle_slurm` as the base for your customization.
-It contains the customization for a cloud-based cluster installation, based on Magic Castle using the Slurm scheduler.
-The files in `Ghastly_Mistakes/` provide an example customization for reference.
-They contain values different from the base template, and are sometimes used to check whether the customization works in general.
+We recommend using `HPCC_MagicCastle_slurm` as a guide for your customization/configuration.
+It provides the default configuration for a cloud-based HPC cluster deployed using Magic Castle and the Slurm scheduler.
+The `Ghastly_Mistakes/` directory provides an example of how customization values can differ from those in the base template.
+You can inspect it to understand how configuration variables and snippets are organized.
 
 To start your first customization, create a new subdirectory for the configuration and snippets.
 
 ```sh
 $ cd episodes/files/customization
 $ mkdir YourCustomizationDirectory
+$ cd YourCustomizationDirectory
 ```
 
-<!-- You can do this either by creating a directory manually, or by including a Git submodule based off the [customization template][customization-template] provided by HPC Carpentry. --->
+Create a configuration file `_config_options.yml` inside your customization directory.
 
-Add a minimal configuration file `_config_options.yml` to this directory, containing the variable `snippets`, set to the directory name of your customization:
+```sh
+$ nano _config_options.yml
+```
+
+The `snippets` option identifies the directory containing your customized snippet files.
+Set it to the name of your customization directory:
 
 ```yaml
 snippets: "YourCustomizationDirectory"
 ```
 
-And create an empty `snippets` directory, to be populated with more customizations later:
+Create an empty `snippets` directory.
+You will populate it with customized snippets as needed.
 
 ```sh
 # in YourCustomizationDirectory...
-mkdir snippets
+$ mkdir snippets
 ```
 
-## Enabling the customization in the GitHub Actions workflow
+## Enabling customization during lesson builds
 
-To enable the use of this customization, set the environment variable `HPC_CARPENTRY_CUSTOMIZATION` to the location of the customization configuration during the build process.
+The lesson build process uses the `WORKBENCH_OVERLAY_CUSTOMIZATION` environment variable to locate the customization configuration. Set this variable before building the lesson so that the customization is applied during rendering.
 
 ### Local builds
-For local builds, set the variable in the shell from which you start R to build the lesson material (or from a Terminal if working in an IDE).
+
+For a local build, set the environment variable in the terminal session from which you launch the lesson build.
+If you use an IDE, ensure that the R session inherits this environment variable.
 
 ```sh
-$ export HPC_CARPENTRY_CUSTOMIZATION=/full/path/to/episodes/files/customization/YourCustomizationDirectory/_config_options.yml
+# Use either of the following options
+$ export WORKBENCH_OVERLAY_CUSTOMIZATION=/full/path/to/episodes/files/customization/YourCustomizationDirectory/_config_options.yml
+# or
+$ export WORKBENCH_OVERLAY_CUSTOMIZATION=YourCustomizationDirectory
 ```
 
 :::::::::: callout
@@ -95,29 +107,32 @@ $ export HPC_CARPENTRY_CUSTOMIZATION=/full/path/to/episodes/files/customization/
 Currently, the standard build process does not recognize changes in the customization configuration or the snippets. To get a clean build after changing anything in the customization, you need to **reset the site** by calling `sandpaper::reset_site()` and **trigger the build** with `sandpaper::build_lesson()`.
 
 ```sh
-$ r -e "sandpaper::reset_site();sandpaper::build_lesson()"
+$ R -e "sandpaper::reset_site();sandpaper::build_lesson()"
 ```
 
 ::::::::::::::::::
 
 ### On GitHub
-To set this during the GitHub Actions workflow, you need to select *Secrets and variables* in the left menu of the *Settings* tab.
-Then you select *Actions* and select the *Variables* tab.
 
-![Viewing the Github Actions secrets](fig/hpc-intro_actions_variables_overview.png)
+In your GitHub repository, open *Settings* and navigate to *Secrets and variables &rarr; Actions*.
+Select the *Variables* tab and create a repository variable named `WORKBENCH_OVERLAY_CUSTOMIZATION`.
 
-There you set `HPC_CARPENTRY_CUSTOMIZATION` as a **Repository variable**.
+![GitHub repository settings showing the Actions variable configuration](fig/hpc-intro_actions_variables_overview.png){alt="GitHub repository settings showing the Actions variable configuration"}
 
-![Adding a new repository secret](fig/hpc-intro_actions_new_repository_variable.png)
+There you set `WORKBENCH_OVERLAY_CUSTOMIZATION`.
+Use either of the following options `YourCustomizationDirectory` or `/full/path/to/episodes/files/customization/YourCustomizationDirectory/_config_options.yml`.
 
-This will then be passed to the build workflow.
+![GitHub interface for creating a new repository variable](fig/hpc-intro_actions_new_repository_variable.png){alt="GitHub interface for creating a new repository variable"}
 
-## Customize via in-paragraph variables
+The GitHub Actions workflow makes this repository variable available during the lesson build.
 
-You can modify individual variables in the `_config_options.yml` file of your customization.
-You do not have to redefine all variables, so your customization config can list only the variables you want to change in the lesson.
+## Customizing configuration variables
 
-For example, you could adjust the hostname of the login node (referred to with `config$remote$login` in the lesson source) by adding the following to your `_config_options.yml`:
+You can override individual configuration variables in your customization's `_config_options.yml` file.
+There is no need to redefine the entire configuration: include only the values that differ from the base template.
+
+For example, suppose your cluster uses `login.YourCustomization.org` as its login-node hostname.
+Override the `remote.login` (referred to with `config$remote$login` in the lesson source) setting as follows by adding the following to your `_config_options.yml`:
 
 ```yaml
 remote:
@@ -126,50 +141,78 @@ remote:
 
 ::: callout
 
-The hierarchy in variable names is important (e.g. `login` within `remote`, above). Please ensure that you retain the variable hierarchy for the variables you do redefine.
+Configuration variables are hierarchical.
+When overriding a nested variable, preserve its parent structure as shown above (e.g. `login` within `remote`)
 
 :::::::::::
 
-## Customize via 'snippets'
+## Customizing lesson snippets
 
-The following *snippets* are currently used in the episodes.
-You can generate the current list of supported snippets in the `HPCC_MagicCastle_slurm/snippets` directory yourself like this:
+The base template contains snippets that can be selectively overridden.
+To inspect the available snippets, navigate to the base template's `snippets` directory and list its files:
 
 ```sh
-$ HPCC_MagicCastle_slurm/snippets $ find . -type f
+# From the root of the lesson repository
+$ cd episodes/files/customization/HPCC_MagicCastle_slurm/snippets
+$ find . -type f
 ```
+
 ```output
-cluster/queue-info.Rmd
-cluster/specific-node-info.Rmd
-scheduler/basic-job-status.Rmd
-scheduler/runtime-exceeded-output.Rmd
-scheduler/using-nodes-interactively.Rmd
-scheduler/print-sched-variables.Rmd
-scheduler/basic-job-script.Rmd
-scheduler/option-flags-list.Rmd
-scheduler/terminate-job-cancel.Rmd
-scheduler/job-with-name-status.Rmd
-scheduler/terminate-job-begin.Rmd
-scheduler/terminate-multiple-jobs.Rmd
-scheduler/runtime-exceeded-job.Rmd
-parallel/one-task.Rmd
-parallel/eight-tasks.Rmd
-parallel/four-tasks.Rmd
-modules/python-executable-dir.Rmd
-modules/module-load-python.Rmd
-modules/software-dependencies.Rmd
-modules/missing-python.Rmd
-modules/available-modules.Rmd
-resources/account-history.Rmd
+./cluster/queue-info.Rmd
+./cluster/specific-node-info.Rmd
+./modules/available-modules.Rmd
+./modules/module-load-python.Rmd
+./modules/software-dependencies.Rmd
+./modules/missing-python.Rmd
+./modules/python-executable-dir.Rmd
+./parallel/one-task.Rmd
+./parallel/eight-tasks.Rmd
+./parallel/four-tasks.Rmd
+./resources/account-history.Rmd
+./scheduler/basic-job-script.Rmd
+./scheduler/basic-job-status.Rmd
+./scheduler/job-with-name-status.Rmd
+./scheduler/option-flags-list.Rmd
+./scheduler/print-sched-variables.Rmd
+./scheduler/runtime-exceeded-job.Rmd
+./scheduler/runtime-exceeded-output.Rmd
+./scheduler/terminate-job-begin.Rmd
+./scheduler/terminate-job-cancel.Rmd
+./scheduler/terminate-multiple-jobs.Rmd
+./scheduler/using-nodes-interactively.Rmd
+./array/job_array_amdahl.Rmd
+./array/job_single_amdahl.Rmd
 ```
 
 The files in `HPCC_MagicCastle_slurm` will always remain the reference customization in the repository.
-The subdirectories of the snippet files correspond to the episode names they are used in.
+Snippets are organized into subdirectories according to the lesson sections in which they are used.
+The relative path and filename of a customization must match the corresponding snippet in the base template.
 
-They are usually the output from corresponding commands in the episodes and should be regenerated with the corresponding commands on the HPC system you customize for.
+Many snippets can contain, for example command outputs.
+When adapting these snippets, run the corresponding commands on your target HPC system and use the resulting output to create representative examples.
 
 Create the files (and subdirectories) for the snippets that you want to override.
-For example, to add your own snippet with [the output of `sbatch` for the `scheduler` episode](https://carpentries-incubator.github.io/hpc-intro/13-scheduler.html#running-a-batch-job) ([page source](https://github.com/carpentries-incubator/hpc-intro/blob/main/episodes/13-scheduler.Rmd)), create a `snippets/scheduler` directory and add a `basic-job-script.Rmd` file with your customized contents:
+For example, suppose you want to customize [the output displayed after submitting a batch job with `sbatch` for the `scheduler` episode](https://hpc-carpentry.github.io/hpc-intro/13-scheduler.html#running-a-batch-job) ([page source](https://github.com/hpc-carpentry/hpc-intro/blob/main/episodes/13-scheduler.Rmd)).
+The corresponding snippet in the scheduler episode is `scheduler/basic-job-script.Rmd`.
+To override a snippet, recreate its directory structure inside your customization directory, `YourCustomizationDirectory`:
+
+```sh
+# From the root of the lesson repository
+$ cd episodes/files/customization/YourCustomizationDirectory
+
+# Create the directory for the customized snippet
+$ mkdir -p snippets/scheduler
+
+$ cd snippets/scheduler
+```
+
+Then create the customized snippet:
+
+```sh
+$ nano basic-job-script.Rmd
+```
+
+Add the customized content to the file. For example:
 
 ````markdown
 ```output
@@ -205,13 +248,16 @@ Submitted batch job 12345
 ```
 ````
 
+During the build, the customized snippet replaces the corresponding file from the base template.
+
 :::::::::::::::::::::::::::::: challenge
 
-### Make More Customizations
-Repeating the steps above, make some more customizations to your fork of `hpc-intro`.
+### Adapting the lesson to a local HPC environment
 
-1. Customize the shell prompt displayed in the lesson for the _local_ and _remote_ systems, by overriding the values of two more variables in `_config_options.yml`.
-2. Modify a copy of the template at `episodes/files/customization/HPCC_MagicCastle_slurm/snippets/modules/available-modules.Rmd` to include some output for `module avail` on your cluster, then save it to your own `snippets/modules/available-modules.Rmd` file. Which page of your lesson will this change affect?
+Apply the following customizations to your fork of `hpc-intro` to adapt the lesson to a different HPC environment.
+
+1. Customize the shell prompt displayed in the lesson for the *local* and *remote* systems, by overriding the values of two more variables in `_config_options.yml`.
+2. Override `modules/available-modules.Rmd` with representative output from `module avail` on your HPC system. Save the file content in `YourCustomizationDirectory/snippets/modules/available-modules.Rmd`. Identify the lesson section in which this snippet is used.
 
 ::::::::::::::::: solution
 
@@ -249,7 +295,7 @@ Repeating the steps above, make some more customizations to your fork of `hpc-in
     ```
     ````
 
-    When built into your lesson, this snippet will be inserted into the _Listing Available Modules_ subsection of the _Accessing software via Modules_ episode of the lesson ([location in the central version of the lesson for reference](https://carpentries-incubator.github.io/hpc-intro/15-modules.html#listing-available-modules)).
+    When built into your lesson, this snippet will be inserted into the *Listing Available Modules* subsection of the *Accessing software via Modules* episode of the lesson ([location in the central version of the lesson for reference](https://hpc-carpentry.github.io/hpc-intro/15-modules.html#listing-available-modules)).
 
 ::::::::::::::::::::::::::
 
@@ -268,9 +314,10 @@ You should keep additional content to a minimum, expand the timeframe, and/or re
 
 ::::::::::::::::::::::::::::::::::::: keypoints 
 
-- Any divergence from the core material introduces a maintenance debt.
-- Use the recommended customization methods.
-- Do not make significant additions to the material without adjusting the time available.
-- Only customize what helps the learner match the in-class and out-of-class experience.
+- Customize the lesson only when doing so improves its relevance to the local HPC environment.
+- Use configuration variables to override individual values in the lesson.
+- Use snippets to replace selected content blocks with cluster-specific examples.
+- Keep customizations minimal because deviations from the core curriculum introduce maintenance overhead.
+- Avoid adding substantial course content without adjusting the workshop schedule.
 
 ::::::::::::::::::::::::::::::::::::::::::::::::
